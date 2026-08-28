@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mythological Ritual — Burrow Coin Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cinzel+Decorative:wght@700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #131020;
+    --panel: #1e1a33;
+    --panel-2: #241f3d;
+    --line: #3a3358;
+    --gold: #d4af6a;
+    --gold-bright: #eccb8a;
+    --bronze: #9c7a3c;
+    --greed-red: #b3453f;
+    --ink: #ece5d3;
+    --ink-dim: #b3a998;
+    --ink-faint: #776f8c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, #2a2350 0%, transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 0%, #241a3a 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:40px 20px 60px;
+  }
+  .wrap{max-width:1100px;margin:0 auto;}
+
+  header{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:24px; padding-bottom:22px; margin-bottom:30px;
+    border-bottom:1px solid var(--line); flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.22em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:10px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:22px;height:1px; background:var(--gold); display:inline-block; }
+  h1{
+    font-family:'Cinzel',serif; font-weight:700; font-size:clamp(26px,4vw,38px);
+    margin:0; color:var(--gold-bright); text-shadow:0 0 30px rgba(212,175,106,0.15);
+  }
+  .subtitle{ font-size:13.5px; color:var(--ink-dim); max-width:540px; line-height:1.5; margin-top:8px; }
+  .griffin-mark{ font-family:'Cinzel Decorative',serif; font-size:40px; color:var(--bronze); opacity:0.55; }
+
+  .grid{ display:grid; grid-template-columns: 1.15fr 1fr; gap:22px; }
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line); border-radius:10px;
+    padding:24px 24px 26px; position:relative; overflow:hidden;
+  }
+  .panel::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent); opacity:0.6;
+  }
+  .panel h2{
+    font-family:'Cinzel',serif; font-size:15px; letter-spacing:0.04em; color:var(--gold);
+    margin:0 0 18px; text-transform:uppercase; display:flex; align-items:center; gap:8px;
+  }
+  .panel h2 .n{ font-family:'Space Mono',monospace; font-size:11px; color:var(--ink-faint); }
+
+  .field{ margin-bottom:18px; }
+  .field:last-child{margin-bottom:0;}
+  .field-label-row{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .field label{ font-size:13.5px; font-weight:600; color:var(--ink); }
+  .field .hint{ font-size:11.5px; color:var(--ink-faint); margin-top:5px; line-height:1.45; }
+  .value-badge{
+    font-family:'Space Mono',monospace; font-size:13px; color:var(--gold-bright);
+    background:rgba(212,175,106,0.08); border:1px solid rgba(212,175,106,0.25);
+    padding:2px 9px; border-radius:20px; white-space:nowrap;
+  }
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:4px; border-radius:3px;
+    background:var(--line); outline:none; margin:6px 0 2px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px;height:16px; border-radius:50%;
+    background:var(--gold); border:2px solid #14111f; cursor:pointer;
+    box-shadow:0 0 8px rgba(212,175,106,0.5);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px; border-radius:50%; background:var(--gold);
+    border:2px solid #14111f; cursor:pointer;
+  }
+  input[type=number]{
+    width:100%; background:#100d1c; border:1px solid var(--line); color:var(--ink);
+    font-family:'Space Mono',monospace; font-size:14px; padding:9px 11px; border-radius:6px; outline:none;
+  }
+  input[type=number]:focus{ border-color:var(--gold); }
+
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:#100d1c; border:1px solid var(--line); border-radius:6px; padding:11px 13px;
+  }
+  .toggle-row .txt{ font-size:12.5px; color:var(--ink-dim); line-height:1.4; }
+  .toggle-row .txt b{ color:var(--ink); }
+  .switch{ position:relative; width:40px; height:22px; flex:none; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider-switch{ position:absolute; cursor:pointer; inset:0; background:#3a3358; border-radius:20px; transition:.15s; }
+  .slider-switch:before{
+    content:""; position:absolute; height:16px; width:16px; left:3px; top:3px;
+    background:var(--ink-dim); border-radius:50%; transition:.15s;
+  }
+  input:checked + .slider-switch{ background:rgba(212,175,106,0.35); }
+  input:checked + .slider-switch:before{ background:var(--gold); transform:translateX(18px); }
+
+  .divider-label{
+    font-family:'Space Mono',monospace; font-size:10.5px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--ink-faint); margin:22px 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .divider-label::before, .divider-label::after{ content:""; height:1px; background:var(--line); flex:1; }
+
+  /* Crown selector */
+  .crown-options{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .crown-opt{
+    background:#100d1c; border:1px solid var(--line); border-radius:8px;
+    padding:12px 8px; text-align:center; cursor:pointer; transition:.15s;
+  }
+  .crown-opt:hover{ border-color:var(--bronze); }
+  .crown-opt.active{ border-color:var(--gold); background:rgba(212,175,106,0.09); }
+  .crown-opt .name{ font-family:'Cinzel',serif; font-size:12px; color:var(--ink); margin-bottom:4px; }
+  .crown-opt.active .name{ color:var(--gold-bright); }
+  .crown-opt .mult{ font-family:'Space Mono',monospace; font-size:14px; color:var(--gold); font-weight:700; }
+
+  /* Level steppers */
+  .stepper{ display:flex; align-items:center; gap:10px; }
+  .stepper button{
+    width:30px; height:30px; border-radius:6px; border:1px solid var(--line);
+    background:#100d1c; color:var(--gold); font-size:16px; cursor:pointer; line-height:1;
+  }
+  .stepper button:hover{ border-color:var(--gold); }
+  .stepper .level-track{
+    flex:1; height:6px; background:var(--line); border-radius:3px; position:relative; overflow:hidden;
+  }
+  .stepper .level-fill{ height:100%; background:var(--gold); border-radius:3px; }
+
+  /* Loot table */
+  .loot-table{ width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+  .loot-table th{
+    text-align:left; font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--ink-faint); padding:6px 4px; border-bottom:1px solid var(--line);
+  }
+  .loot-table td{ padding:6px 4px; border-bottom:1px dashed var(--line); color:var(--ink-dim); }
+  .loot-table td.num{ font-family:'Space Mono',monospace; color:var(--ink); text-align:right; }
+  .loot-table tr:last-child td{ border-bottom:none; }
+  .loot-table tfoot td{ padding-top:9px; border-top:1px solid var(--gold); border-bottom:none; font-weight:700; }
+  .loot-table tfoot td.num{ color:var(--gold-bright); }
+
+  /* Results panel */
+  .result-hero{ text-align:center; padding:14px 10px 22px; border-bottom:1px solid var(--line); margin-bottom:20px; }
+  .result-hero .label{
+    font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--ink-faint); margin-bottom:10px;
+  }
+  .result-hero .big{
+    font-family:'Cinzel',serif; font-weight:700; font-size:clamp(32px,5vw,48px);
+    color:var(--gold-bright); text-shadow:0 0 40px rgba(212,175,106,0.25); line-height:1.1;
+  }
+  .result-hero .per-burrow{ margin-top:10px; font-size:12.5px; color:var(--ink-dim); }
+  .result-hero .per-burrow b{ color:var(--gold); font-family:'Space Mono',monospace; }
+
+  .breakdown{ display:flex; flex-direction:column; }
+  .b-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:11px 0; border-bottom:1px dashed var(--line); font-size:13px;
+  }
+  .b-row:last-child{ border-bottom:none; }
+  .b-row .name{ color:var(--ink-dim); }
+  .b-row .name small{ display:block; color:var(--ink-faint); font-size:10.5px; margin-top:2px; }
+  .b-row .val{ font-family:'Space Mono',monospace; color:var(--ink); }
+  .b-row.total{ margin-top:6px; padding-top:16px; border-top:1px solid var(--gold); border-bottom:none; }
+  .b-row.total .name{ color:var(--gold-bright); font-weight:600; font-family:'Cinzel',serif; letter-spacing:0.02em; }
+  .b-row.total .val{ color:var(--gold-bright); font-size:15px; font-weight:700; }
+  .b-row.mult .val{ color:var(--greed-red); }
+
+  /* Spawn chance cards */
+  .spawn-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:6px; }
+  @media (max-width:640px){ .spawn-grid{ grid-template-columns:1fr; } }
+  .spawn-card{
+    background:#100d1c; border:1px solid var(--line); border-radius:10px;
+    padding:16px; position:relative; overflow:hidden;
+    transition:.15s;
+  }
+  .spawn-card:hover{ border-color:var(--bronze); }
+  .spawn-card::before{
+    content:""; position:absolute; top:0; left:0; bottom:0; width:3px;
+    background:linear-gradient(180deg, var(--gold), var(--bronze)); opacity:0.7;
+  }
+  .spawn-card .card-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .spawn-card .name{
+    font-family:'Cinzel',serif; font-size:14.5px; font-weight:600; color:var(--ink);
+  }
+  .spawn-card .rarity{
+    font-family:'Space Mono',monospace; font-size:9.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .spawn-card .stats-row{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .spawn-card .stat{ display:flex; flex-direction:column; }
+  .spawn-card .stat .lbl{
+    font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--ink-faint); margin-bottom:4px;
+  }
+  .spawn-card .stat .num{ font-family:'Space Mono',monospace; font-size:13.5px; color:var(--ink-dim); }
+  .spawn-card .stat.your{ align-items:flex-end; }
+  .spawn-card .stat.your .num-row{ display:flex; align-items:center; gap:7px; }
+  .spawn-card .stat.your .num{ color:var(--gold-bright); font-weight:700; font-size:16px; }
+  .spawn-card .mini-icon{
+    width:26px; height:26px; object-fit:contain; image-rendering:pixelated; flex:none;
+    filter:drop-shadow(0 2px 5px rgba(0,0,0,0.55));
+  }
+  .spawn-card .mini-icon-fallback{
+    width:26px; height:26px; display:none; align-items:center; justify-content:center;
+    font-family:'Cinzel Decorative',serif; font-size:16px; color:var(--bronze); opacity:0.7; flex:none;
+  }
+  .spawn-card .arrow{ color:var(--gold); font-size:22px; font-weight:700; padding:0 10px; align-self:center; line-height:1; letter-spacing:-1px; }
+
+  /* Drop chance cards */
+  .drop-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:6px; }
+  @media (max-width:640px){ .drop-grid{ grid-template-columns:1fr; } }
+  .drop-card{
+    background:#100d1c; border:1px solid var(--line); border-radius:10px;
+    padding:16px; position:relative; overflow:hidden;
+  }
+  .drop-card:hover{ border-color:var(--bronze); }
+  .drop-card::before{
+    content:""; position:absolute; top:0; left:0; bottom:0; width:3px;
+    background:linear-gradient(180deg, var(--gold), var(--bronze)); opacity:0.7;
+  }
+  .drop-card .card-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .drop-card .name{ font-family:'Cinzel',serif; font-size:14.5px; font-weight:600; color:var(--ink); }
+  .drop-card .rarity{
+    font-family:'Space Mono',monospace; font-size:9.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .drop-item-row{
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:8px 0; border-top:1px dashed var(--line);
+  }
+  .drop-item-row:first-of-type{ border-top:none; }
+  .drop-item-row .drop-name{ font-size:12.5px; color:var(--ink-dim); }
+  .drop-item-row .drop-nums{ display:flex; align-items:center; gap:6px; font-family:'Space Mono',monospace; font-size:12.5px; }
+  .drop-item-row .drop-base{ color:var(--ink-faint); }
+  .drop-item-row .drop-arrow{ color:var(--gold); font-size:15px; font-weight:700; padding:0 4px; }
+  .drop-item-row .drop-final{ color:var(--gold-bright); font-weight:700; font-size:13.5px; }
+
+  .spawn-card.locked, .drop-card.locked{ opacity:0.4; filter:grayscale(0.4); }
+
+  footer.note{
+    margin-top:26px; font-size:11.5px; color:var(--ink-faint); line-height:1.6;
+    border-top:1px solid var(--line); padding-top:16px;
+  }
+  footer.note b{ color:var(--ink-dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">Diana's Mythological Ritual</div>
+      <h1>Burrow Coin Calculator</h1>
+      <div class="subtitle">Expected coins/hour digging Griffin Burrows with a Mythic Griffin, Erudite Deific Spade, Deadly Greed, King of Greed, and a Crown.</div>
+    </div>
+    <div class="griffin-mark">⚜</div>
+  </header>
+
+  <div class="panel" style="margin-bottom:22px;">
+    <div class="field" style="margin-bottom:0;">
+      <label style="display:block;margin-bottom:10px;">Griffin Pet Rarity</label>
+      <div class="crown-options" id="griffinRarityOptions" style="grid-template-columns:repeat(2,1fr);">
+        <div class="crown-opt" data-rarity="legendary"><div class="name">Legendary</div><div class="mult">Exalted</div></div>
+        <div class="crown-opt active" data-rarity="mythic"><div class="name">Mythic</div><div class="mult">Empyrean</div></div>
+      </div>
+      <div class="hint">Manticore and King Minos need a <b>Mythic</b> Griffin Pet to spawn at all — on Legendary they're locked out entirely. Sphinx and Minos Inquisitor can spawn at either rarity, with a lower signature-drop chance at Legendary.</div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- INPUTS -->
+    <div class="panel">
+      <h2>Loadout <span class="n">/// config</span></h2>
+
+      <div class="field">
+        <div class="field-label-row">
+          <label for="burrows">Burrows dug per hour</label>
+          <span class="value-badge" id="burrowsVal">300</span>
+        </div>
+        <input type="range" id="burrows" min="50" max="1000" step="5" value="300">
+        <div class="hint">Your speed variable — how many burrows you dig in an hour. Adjust freely.</div>
+      </div>
+
+      <div class="divider-label">Flat per-burrow bonus</div>
+
+      <div class="field">
+        <div class="toggle-row">
+          <div class="txt"><b>Four-Eyed Fish equipped</b><br>Flat 2,000 coins every burrow dig. Stacks with the % boosts and crown multiplier below.</div>
+          <label class="switch">
+            <input type="checkbox" id="fishOn" checked>
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        <div class="hint">Chain repeat digs are baked in automatically: burrows #2–#9 in a 10-burrow chain are always dug twice (#1 and #10 once), so every dig — and every fish proc — is averaged at 1.8× per chain spot.</div>
+      </div>
+
+      <div class="divider-label">Percentage coin boosts (stack additively)</div>
+
+      <div class="field">
+        <div class="field-label-row">
+          <label>Deadly Greed <span style="color:var(--ink-faint);font-weight:400;">(2% / level, 5 levels)</span></label>
+          <span class="value-badge" id="deadlyGreedVal">Lv.5 · 10%</span>
+        </div>
+        <input type="range" id="dgSlider" min="0" max="5" step="1" value="5">
+      </div>
+
+      <div class="field">
+        <div class="field-label-row">
+          <label>King of Greed <span style="color:var(--ink-faint);font-weight:400;">(1% / level, 10 levels)</span></label>
+          <span class="value-badge" id="kingMinosVal">Lv.10 · 10%</span>
+        </div>
+        <input type="range" id="kmSlider" min="0" max="10" step="1" value="10">
+      </div>
+
+      <div class="divider-label">Flat multiplier</div>
+
+      <div class="field">
+        <label style="display:block;margin-bottom:10px;">Crown</label>
+        <div class="crown-options" id="crownOptions">
+          <div class="crown-opt" data-mult="1" data-name="None">
+            <div class="name">None</div>
+            <div class="mult">1×</div>
+          </div>
+          <div class="crown-opt active" data-mult="2" data-name="Crown of Greed">
+            <div class="name">Crown of Greed</div>
+            <div class="mult">2×</div>
+          </div>
+          <div class="crown-opt" data-mult="5" data-name="Crown of Avarice">
+            <div class="name">Crown of Avarice</div>
+            <div class="mult">5×</div>
+          </div>
+        </div>
+        <div class="hint">Applied after the additive % boosts, on the whole burrow coin amount (fish included).</div>
+      </div>
+
+      <div class="divider-label">Erudite Deific Spade — treasure loot table</div>
+      <table class="loot-table">
+        <thead><tr><th>Drop</th><th style="text-align:right;">Chance/burrow</th><th style="text-align:right;">Contribution</th></tr></thead>
+        <tbody id="lootBody"></tbody>
+        <tfoot><tr><td colspan="2">Expected coins / dig (spade only)</td><td class="num" id="lootTotal">3,024</td></tr></tfoot>
+      </table>
+      <div class="hint">Non-coin slots (Griffin Feather, Mythos Fragment, Braided Griffin Feather, Myth the Fish) are excluded — they don't give coins directly. This is the raw spade EV per single dig, before the fish, % boosts, crown, and chain repeat digs — see the total per burrow in the results panel for the full picture.</div>
+
+    </div>
+
+    <!-- RESULTS -->
+    <div class="panel">
+      <h2>Expected Yield <span class="n">/// per hour</span></h2>
+
+      <div class="result-hero">
+        <div class="label">Average coins per hour</div>
+        <div class="big" id="totalPerHour">0</div>
+        <div class="per-burrow">≈ <b id="perBurrow">0</b> coins / burrow</div>
+      </div>
+
+      <div class="breakdown">
+        <div class="b-row">
+          <div class="name">Treasure loot table<small>Erudite Deific Spade, base EV per dig</small></div>
+          <div class="val" id="rowBase">3,024</div>
+        </div>
+        <div class="b-row">
+          <div class="name">Four-Eyed Fish<small>flat, per burrow, scales with boosts</small></div>
+          <div class="val" id="rowFish">2,000</div>
+        </div>
+        <div class="b-row mult">
+          <div class="name">+ Deadly Greed &amp; King of Greed<small>additive %</small></div>
+          <div class="val" id="rowPercent">×1.20</div>
+        </div>
+        <div class="b-row mult">
+          <div class="name">× Crown<small id="rowCrownName">Crown of Greed</small></div>
+          <div class="val" id="rowCrown">×2</div>
+        </div>
+        <div class="b-row">
+          <div class="name">Per dig, total<small>loot table + fish, after % boosts &amp; crown</small></div>
+          <div class="val" id="rowPerDig">0</div>
+        </div>
+        <div class="b-row mult">
+          <div class="name">× Chain repeat digs<small id="rowRepeatName">1 + 8×2 + 1 = 18 digs / 10 chain spots</small></div>
+          <div class="val" id="rowRepeat">×1.8</div>
+        </div>
+        <div class="b-row total">
+          <div class="name">Per burrow (chain spot), total</div>
+          <div class="val" id="rowTotalBurrow">0</div>
+        </div>
+      </div>
+
+      <footer class="note">
+        <b>Note:</b> models expected value from treasure coin drops + the Four-Eyed Fish reward only — it doesn't include coins from selling Griffin Feathers, Mythos Fragments, mob drops, or rare mythological creature drops. Deadly Greed and King of Greed stack additively with each other; the crown multiplier applies to each individual dig; the chain repeat multiplier (fixed at ×1.8) then scales that per-dig amount up to a per-chain-spot average, since spots #2–#9 are always dug twice. "Burrows dug per hour" below is your rate of clearing chain spots (not raw dig actions) — the tool derives actual dig count from it.
+      </footer>
+    </div>
+
+  </div>
+
+  <div class="panel" style="margin-top:22px;">
+    <h2>Tracking <span class="n">/// Griffin Burrows spawn boost</span></h2>
+
+    <div class="field">
+      <div class="field-label-row">
+        <label for="statsTracking">Tracking shown in stats menu</label>
+      </div>
+      <input type="number" id="statsTracking" min="0" step="0.1" value="0">
+      <div class="hint">Read this straight from your SkyBlock stats menu, checked <b>outside</b> the Griffin Burrows area — your baseline Tracking from unconditional sources (talismans, Diana's Bookshelf, Enderman Slayer, etc), without the Griffin-Burrows-only sources below already mixed in.</div>
+    </div>
+
+    <div class="divider-label">Conditional tracking — Griffin Burrows only</div>
+
+    <div class="field">
+      <div class="field-label-row">
+        <label>Sphinx Shard <span style="color:var(--ink-faint);font-weight:400;">(Mythological Tracker, 0.5 / level, 10 levels)</span></label>
+        <span class="value-badge" id="sphinxVal">Lv.0 · +0</span>
+      </div>
+      <input type="range" id="sphinxSlider" min="0" max="10" step="1" value="0">
+      <div class="toggle-row" style="margin-top:10px;">
+        <div class="txt"><b>Echo of Tracking</b><br>+20% to Sphinx Shard tracking.</div>
+        <label class="switch"><input type="checkbox" id="echoTrackingOn"><span class="slider-switch"></span></label>
+      </div>
+      <div class="toggle-row" style="margin-top:8px;">
+        <div class="txt"><b>Echo of Echoes</b><br>+50% to the Echo of Tracking bonus (20% → 30% total). Requires Echo of Tracking.</div>
+        <label class="switch"><input type="checkbox" id="echoEchoesOn"><span class="slider-switch"></span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="toggle-row">
+        <div class="txt"><b>Golden Fleece</b><br>Empyrean Intuition ability: flat +15 Tracking.</div>
+        <label class="switch"><input type="checkbox" id="fleeceOn"><span class="slider-switch"></span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="toggle-row">
+        <div class="txt"><b>Mythic Griffin equipped</b><br>Chain Position Tracking: burrow 1 in a chain grants +1 Tracking, burrow 5 grants +5, up to +10 on burrow 10 — scaling 1:1 with chain position. Averaged across a full 10-burrow chain (1+2+...+10 ÷ 10), that works out to a flat <b>+5.5 Tracking</b> per burrow on average.</div>
+        <label class="switch"><input type="checkbox" id="mythicGriffinOn" checked><span class="slider-switch"></span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label-row">
+        <label>Elusive Hunter <span style="color:var(--ink-faint);font-weight:400;">(Carnival perk shop, 2 levels)</span></label>
+      </div>
+      <div class="crown-options" id="elusiveOptions">
+        <div class="crown-opt active" data-level="0"><div class="name">Off</div><div class="mult">+0</div></div>
+        <div class="crown-opt" data-level="1"><div class="name">Level 1</div><div class="mult">+2.5</div></div>
+        <div class="crown-opt" data-level="2"><div class="name">Level 2</div><div class="mult">+5</div></div>
+      </div>
+    </div>
+
+    <div class="result-hero" style="border-top:1px solid var(--line);margin-top:22px;padding-top:22px;">
+      <div class="label">Total Tracking</div>
+      <div class="big" id="totalTracking">0</div>
+    </div>
+
+    <div class="breakdown">
+      <div class="b-row"><div class="name">Stats menu (baseline)</div><div class="val" id="rowStatsTracking">0</div></div>
+      <div class="b-row"><div class="name">Sphinx Shard<small>incl. Echo of Tracking &amp; Echo of Echoes</small></div><div class="val" id="rowSphinx">0</div></div>
+      <div class="b-row"><div class="name">Golden Fleece</div><div class="val" id="rowFleece">0 (off)</div></div>
+      <div class="b-row"><div class="name">Elusive Hunter</div><div class="val" id="rowElusive">0 (off)</div></div>
+      <div class="b-row"><div class="name">Mythic Griffin<small>chain position bonus, averaged over 10 burrows</small></div><div class="val" id="rowChainPos">0 (off)</div></div>
+      <div class="b-row total"><div class="name">Total Tracking</div><div class="val" id="rowTotalTracking">0</div></div>
+    </div>
+
+    <footer class="note"><b>Note:</b> the game applies Tracking to Elusive mob/creature odds as <code>Final Chance = Base Chance × (1 + Tracking ÷ 100)</code>. This total feeds the spawn chance calculations below — Golden Fleece, Elusive Hunter, the Sphinx Shard's Mythological Tracker attribute, and the Mythic Griffin chain position bonus only apply while actually in the Griffin Burrows area.</footer>
+
+    <div class="divider-label">Mythological Creature Spawn Chances — per burrow</div>
+    <div class="spawn-grid" id="spawnGrid"></div>
+    <div class="hint" style="margin-top:16px;">Base chances shown are for a <b>Mythic (Empyrean)</b> Griffin Pet, sourced from the official Hypixel SkyBlock Wiki. Your Chance applies the Total Tracking calculated above via <code>Final Chance = Base Chance × (1 + Tracking ÷ 100)</code>. Manticore and King Minos are locked out entirely on Legendary; exact Legendary-tier base rates for Sphinx and Minos Inquisitor aren't published by the wiki, so the Mythic-tier base is used for both — let me know if you've got the real Legendary numbers and I'll wire them in.</div>
+  </div>
+
+  <div class="panel" style="margin-top:22px;">
+    <h2>Signature Drop Chances <span class="n">/// once a creature has spawned</span></h2>
+
+    <div class="field">
+      <div class="field-label-row">
+        <label for="magicFind">Magic Find</label>
+        <span class="value-badge" id="magicFindVal">0 ✯</span>
+      </div>
+      <input type="number" id="magicFind" min="0" step="1" value="0">
+      <div class="hint">Read this straight from your SkyBlock stats menu. Magic Find increases rare drop chance via <code>Chance = Base × (1 + Magic Find ÷ 100)</code>, and only affects drops with a base chance under 5%.</div>
+    </div>
+
+    <div class="field">
+      <label style="display:block;margin-bottom:10px;">Looting</label>
+      <div class="crown-options" id="lootingOptions">
+        <div class="crown-opt active" data-level="0"><div class="name">None</div><div class="mult">+0%</div></div>
+        <div class="crown-opt" data-level="4"><div class="name">Looting IV</div><div class="mult">+60%</div></div>
+        <div class="crown-opt" data-level="5"><div class="name">Looting V</div><div class="mult">+75%</div></div>
+      </div>
+      <div class="hint">Looting applies <b>before</b> Magic Find: <code>Chance = Base × (1 + 0.15 × Looting Level) × (1 + Magic Find ÷ 100)</code>.</div>
+    </div>
+
+    <div class="divider-label">Per-creature signature drops</div>
+    <div class="drop-grid" id="dropGrid"></div>
+    <div class="hint" style="margin-top:16px;">Base chances shown are the drop chance once the creature has already spawned, sourced from the official Hypixel SkyBlock Wiki — separate from the spawn chances above. Sphinx and Minos Inquisitor have official Legendary vs Mythic figures baked in; Manticore and King Minos are Mythic-exclusive and show as locked on Legendary. These are drop odds per creature kill, not per burrow.</div>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+
+  // Griffin Pet Rarity toggle — affects spawn availability (Manticore/King Minos need Mythic)
+  // and signature drop chance (Sphinx / Minos Inquisitor scale between Legendary and Mythic).
+  let griffinRarity = 'mythic';
+
+  // Erudite Deific Spade coin slots: [label, chancePerBurrow%, value]
+  const lootTable = [
+    ['10,000 Coins', 3.49, 10000],
+    ['25,000 Coins', 1.40, 25000],
+    ['50,000 Coins', 0.70, 50000],
+    ['100,000 Coins', 0.35, 100000],
+    ['250,000 Coins', 0.17, 250000],
+    ['500,000 Coins', 0.10, 500000],
+    ['1,000,000 Coins', 0.07, 1000000],
+  ];
+
+  let baseTreasureEV = 0;
+  const lootBody = $('lootBody');
+  lootTable.forEach(([label, chance, value]) => {
+    const contribution = (chance/100) * value;
+    baseTreasureEV += contribution;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${label}</td><td class="num">${chance.toFixed(2)}%</td><td class="num">${fmt(contribution)}</td>`;
+    lootBody.appendChild(tr);
+  });
+  $('lootTotal').textContent = fmt(baseTreasureEV);
+  $('rowBase').textContent = fmt(baseTreasureEV);
+
+  // State
+  let dgLevel = 5;   // Deadly Greed, max 5, 2%/level
+  let kmLevel = 10;  // King of Greed, max 10, 1%/level
+  let crownMult = 2;
+  let crownName = 'Crown of Greed';
+
+  const burrows = $('burrows'), fishOn = $('fishOn');
+  // 10-burrow chain: spot #1 and #10 are dug once each, spots #2–#9 are dug twice each
+  // => 1 + (8*2) + 1 = 18 digs across 10 chain spots => 1.8x average digs per spot (fixed mechanic)
+  const CHAIN_REPEAT_MULT = 18 / 10;
+
+  function updateSteppers(){
+    $('deadlyGreedVal').textContent = `Lv.${dgLevel} · ${dgLevel*2}%`;
+    $('kingMinosVal').textContent = `Lv.${kmLevel} · ${kmLevel*1}%`;
+  }
+
+  const dgSlider = $('dgSlider'), kmSlider = $('kmSlider');
+  dgSlider.addEventListener('input', () => { dgLevel = parseInt(dgSlider.value, 10); updateSteppers(); calc(); });
+  kmSlider.addEventListener('input', () => { kmLevel = parseInt(kmSlider.value, 10); updateSteppers(); calc(); });
+
+  document.querySelectorAll('#crownOptions .crown-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.crown-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      crownMult = parseFloat(opt.dataset.mult);
+      crownName = opt.dataset.name;
+      calc();
+    });
+  });
+
+  function calc(){
+    const nBurrows = parseFloat(burrows.value) || 0; // chain spots cleared per hour
+    const fishBonus = fishOn.checked ? 2000 : 0;
+    const dgPct = dgLevel * 2;
+    const kmPct = kmLevel * 1;
+    const pctMult = 1 + (dgPct/100) + (kmPct/100);
+    const repeatMult = CHAIN_REPEAT_MULT;
+
+    const scalingBase = baseTreasureEV + fishBonus;   // loot table EV + fish, per single dig
+    const perDig = scalingBase * pctMult * crownMult; // one dig, fully boosted
+    const perBurrow = perDig * repeatMult;             // averaged over a 10-spot chain
+    const totalHour = perBurrow * nBurrows;
+
+    $('burrowsVal').textContent = fmt(nBurrows);
+    $('totalPerHour').textContent = fmt(totalHour);
+    $('perBurrow').textContent = fmt(perBurrow);
+
+    $('rowFish').textContent = fishOn.checked ? fmt(fishBonus) : '0 (off)';
+    $('rowPercent').textContent = '×' + pctMult.toFixed(2);
+    $('rowCrown').textContent = '×' + crownMult;
+    $('rowCrownName').textContent = crownName;
+    $('rowPerDig').textContent = fmt(perDig);
+    $('rowRepeat').textContent = '×' + repeatMult.toFixed(2);
+    $('rowTotalBurrow').textContent = fmt(perBurrow);
+  }
+
+  burrows.addEventListener('input', calc);
+  fishOn.addEventListener('change', calc);
+
+  updateSteppers();
+  calc();
+
+  // ---- Tracking panel ----
+  let sphinxLevel = 0;      // 0-10, 0.5 tracking/level base
+  let elusiveLevel = 0;     // 0, 1, 2 -> +0, +2.5, +5
+  // Mythic Griffin chain position bonus (+1 tracking per burrow position, 1-10),
+  // averaged across a full 10-burrow chain: (1+2+...+10)/10 = 5.5
+  const CHAIN_POS_AVG = 5.5;
+
+  const statsTracking = $('statsTracking');
+  const echoTrackingOn = $('echoTrackingOn');
+  const echoEchoesOn = $('echoEchoesOn');
+  const fleeceOn = $('fleeceOn');
+  const mythicGriffinOn = $('mythicGriffinOn');
+
+  // Mythic Griffin base spawn chances per burrow (source: Hypixel SkyBlock Wiki)
+  const spawnTable = [
+    { name: 'Sphinx', base: 1.30, rarity: 'Legendary', mythicOnly: false, img: 'https://hypixelskyblock.minecraft.wiki/images/Sphinx.png' },
+    { name: 'Minos Inquisitor', base: 1.30, rarity: 'Legendary', mythicOnly: false, img: 'https://hypixelskyblock.minecraft.wiki/images/Minos_Inquisitor.png' },
+    { name: 'Manticore', base: 0.26, rarity: 'Mythic', mythicOnly: true, img: 'https://hypixelskyblock.minecraft.wiki/images/Manticore.png' },
+    { name: 'King Minos', base: 0.26, rarity: 'Mythic', mythicOnly: true, img: 'https://hypixelskyblock.minecraft.wiki/images/King_Minos.png' },
+  ];
+  const spawnGrid = $('spawnGrid');
+  const minBase = Math.min(...spawnTable.map(c => c.base));
+
+  spawnTable.forEach(c => {
+    const slug = c.name.replace(/\s+/g,'-');
+    const card = document.createElement('div');
+    card.className = 'spawn-card';
+    card.id = 'spawncard-' + slug;
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="name">${c.name}</div>
+        <div class="rarity">${c.rarity}</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat">
+          <div class="lbl">Base</div>
+          <div class="num">${c.base.toFixed(2)}%</div>
+        </div>
+        <div class="arrow">⟶</div>
+        <div class="stat your">
+          <div class="lbl">Your Chance</div>
+          <div class="num-row">
+            <img class="mini-icon" src="${c.img}" alt="${c.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="mini-icon-fallback">⚜</div>
+            <div class="num" id="spawn-${slug}">${c.base.toFixed(2)}%</div>
+          </div>
+        </div>
+      </div>
+    `;
+    spawnGrid.appendChild(card);
+  });
+
+  mythicGriffinOn.addEventListener('change', calcTracking);
+
+  function updateSpawnChances(totalTrackingValue){
+    spawnTable.forEach(c => {
+      const slug = c.name.replace(/\s+/g,'-');
+      const el = $('spawn-' + slug);
+      const card = $('spawncard-' + slug);
+      const locked = c.mythicOnly && griffinRarity === 'legendary';
+      if (card) card.classList.toggle('locked', locked);
+      if (locked) {
+        if (el) el.textContent = 'Locked';
+        return;
+      }
+      const final = c.base * (1 + totalTrackingValue/100);
+      if (el) el.textContent = final.toFixed(2) + '%';
+    });
+  }
+
+  function updateSphinxStepper(){
+    $('sphinxVal').textContent = `Lv.${sphinxLevel} · +${(sphinxLevel*0.5).toFixed(1)}`;
+  }
+
+  const sphinxSlider = $('sphinxSlider');
+  sphinxSlider.addEventListener('input', () => {
+    sphinxLevel = parseInt(sphinxSlider.value, 10);
+    updateSphinxStepper();
+    calcTracking();
+  });
+
+  echoTrackingOn.addEventListener('change', () => {
+    if (!echoTrackingOn.checked) { echoEchoesOn.checked = false; }
+    calcTracking();
+  });
+  echoEchoesOn.addEventListener('change', () => {
+    if (echoEchoesOn.checked && !echoTrackingOn.checked) { echoTrackingOn.checked = true; }
+    calcTracking();
+  });
+  fleeceOn.addEventListener('change', calcTracking);
+  statsTracking.addEventListener('input', calcTracking);
+
+  document.querySelectorAll('#elusiveOptions .crown-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('#elusiveOptions .crown-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      elusiveLevel = parseInt(opt.dataset.level, 10);
+      calcTracking();
+    });
+  });
+
+  function calcTracking(){
+    const base = parseFloat(statsTracking.value) || 0;
+
+    const sphinxBase = sphinxLevel * 0.5;
+    let sphinxBuff = 0;
+    if (echoTrackingOn.checked) {
+      sphinxBuff = echoEchoesOn.checked ? 0.20 * 1.5 : 0.20; // Echo of Echoes: +50% to Echo of Tracking's 20%
+    }
+    const sphinxTotal = sphinxBase * (1 + sphinxBuff);
+
+    const fleeceTotal = fleeceOn.checked ? 15 : 0;
+
+    const elusiveMap = { 0: 0, 1: 2.5, 2: 5 };
+    const elusiveTotal = elusiveMap[elusiveLevel];
+
+    const chainPosTotal = mythicGriffinOn.checked ? CHAIN_POS_AVG : 0;
+
+    const total = base + sphinxTotal + fleeceTotal + elusiveTotal + chainPosTotal;
+
+    $('totalTracking').textContent = total.toFixed(1);
+    $('rowStatsTracking').textContent = base.toFixed(1);
+    $('rowSphinx').textContent = '+' + sphinxTotal.toFixed(2);
+    $('rowFleece').textContent = fleeceOn.checked ? '+15' : '0 (off)';
+    $('rowElusive').textContent = elusiveLevel === 0 ? '0 (off)' : '+' + elusiveTotal;
+    $('rowChainPos').textContent = mythicGriffinOn.checked ? '+' + chainPosTotal.toFixed(1) : '0 (off)';
+    $('rowTotalTracking').textContent = total.toFixed(1);
+
+    updateSpawnChances(total);
+  }
+
+  updateSphinxStepper();
+  calcTracking();
+
+  // ---- Signature Drop Chances panel ----
+  // Base drop chances (once the creature has spawned), source: Hypixel SkyBlock Wiki,
+  // Mythological Ritual page. Sphinx & Minos Inquisitor have distinct Legendary vs Mythic
+  // figures; Manticore & King Minos are Mythic-exclusive spawns (no Legendary variant).
+  const dropTable = [
+    { name: 'Sphinx', rarity: 'Legendary', mythicOnly: false, drops: [
+      { name: 'Brain Food', baseLegendary: 0.25, baseMythic: 0.50 },
+    ]},
+    { name: 'Minos Inquisitor', rarity: 'Legendary', mythicOnly: false, drops: [
+      { name: 'Chimera I', baseLegendary: 1.00, baseMythic: 1.25 },
+    ]},
+    { name: 'Manticore', rarity: 'Mythic', mythicOnly: true, drops: [
+      { name: 'Fateful Stinger', baseMythic: 0.50 },
+      { name: 'Manti-core', baseMythic: 0.20 },
+    ]},
+    { name: 'King Minos', rarity: 'Mythic', mythicOnly: true, drops: [
+      { name: 'Crown of Greed', baseMythic: 2.00 },
+      { name: 'Shimmering Wool', baseMythic: 0.20 },
+    ]},
+  ];
+
+  const dropGrid = $('dropGrid');
+  let lootingLevel = 0; // 0, 4, or 5
+
+  dropTable.forEach(c => {
+    const cslug = c.name.replace(/\s+/g,'-');
+    const card = document.createElement('div');
+    card.className = 'drop-card';
+    card.id = 'dropcard-' + cslug;
+    const rowsHtml = c.drops.map(d => {
+      const dropSlug = (c.name + '-' + d.name).replace(/[\s']+/g,'-');
+      return `
+        <div class="drop-item-row">
+          <div class="drop-name">${d.name}</div>
+          <div class="drop-nums">
+            <div class="drop-base" id="dropbase-${dropSlug}">${d.baseMythic.toFixed(2)}%</div>
+            <div class="drop-arrow">⟶</div>
+            <div class="drop-final" id="drop-${dropSlug}">${d.baseMythic.toFixed(2)}%</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="name">${c.name}</div>
+        <div class="rarity">${c.rarity}</div>
+      </div>
+      ${rowsHtml}
+    `;
+    dropGrid.appendChild(card);
+  });
+
+  const magicFind = $('magicFind');
+
+  function calcDropChances(){
+    const mf = parseFloat(magicFind.value) || 0;
+    $('magicFindVal').textContent = fmt(mf) + ' ✯';
+    const lootingMult = 1 + (0.15 * lootingLevel);
+    const mfMult = 1 + (mf/100);
+
+    dropTable.forEach(c => {
+      const cslug = c.name.replace(/\s+/g,'-');
+      const card = $('dropcard-' + cslug);
+      const locked = c.mythicOnly && griffinRarity === 'legendary';
+      if (card) card.classList.toggle('locked', locked);
+
+      c.drops.forEach(d => {
+        const dropSlug = (c.name + '-' + d.name).replace(/[\s']+/g,'-');
+        const baseEl = $('dropbase-' + dropSlug);
+        const finalEl = $('drop-' + dropSlug);
+        if (locked) {
+          if (baseEl) baseEl.textContent = '—';
+          if (finalEl) finalEl.textContent = 'Locked';
+          return;
+        }
+        const base = griffinRarity === 'legendary' ? (d.baseLegendary !== undefined ? d.baseLegendary : d.baseMythic) : d.baseMythic;
+        const final = base * lootingMult * mfMult;
+        if (baseEl) baseEl.textContent = base.toFixed(2) + '%';
+        if (finalEl) finalEl.textContent = final.toFixed(2) + '%';
+      });
+    });
+  }
+
+  magicFind.addEventListener('input', calcDropChances);
+
+  document.querySelectorAll('#lootingOptions .crown-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('#lootingOptions .crown-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      lootingLevel = parseInt(opt.dataset.level, 10);
+      calcDropChances();
+    });
+  });
+
+  document.querySelectorAll('#griffinRarityOptions .crown-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('#griffinRarityOptions .crown-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      griffinRarity = opt.dataset.rarity;
+      calcTracking();
+      calcDropChances();
+    });
+  });
+
+  calcDropChances();
+</script>
+</body>
+</html>
